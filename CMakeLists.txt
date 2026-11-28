@@ -28,8 +28,6 @@ target_include_directories(OpenTAS64 PRIVATE
     third_party/imgui/backends
 )
 
-# Use the standard C/C++ entry point on every platform. SDL's platform
-# entry-point wrapper (SDL2main) is intentionally not linked.
 target_compile_definitions(OpenTAS64 PRIVATE SDL_MAIN_HANDLED)
 target_link_libraries(OpenTAS64 PRIVATE SDL2::SDL2)
 
@@ -37,7 +35,6 @@ if(WIN32)
     enable_language(RC)
     target_link_libraries(OpenTAS64 PRIVATE ws2_32)
 
-    # Give the built .exe the same icon as the SDL application window.
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
     set(OPEN_TAS64_ICON "${CMAKE_CURRENT_BINARY_DIR}/opentas64.ico")
     execute_process(
@@ -67,17 +64,27 @@ if(BUILD_TESTING)
     add_test(NAME TasProjectTests COMMAND TasProjectTests)
 endif()
 
-
 if(UNIX AND NOT APPLE)
     include(GNUInstallDirs)
+    find_package(Python3 COMPONENTS Interpreter REQUIRED)
+    set(OPEN_TAS64_ICON_PNG "${CMAKE_CURRENT_BINARY_DIR}/opentas64.png")
+    execute_process(
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/bmp_to_png.py"
+                "${CMAKE_CURRENT_SOURCE_DIR}/assets/opentas64-icon.bmp" "${OPEN_TAS64_ICON_PNG}"
+        RESULT_VARIABLE ICON_GENERATION_RESULT
+    )
+    if(NOT ICON_GENERATION_RESULT EQUAL 0)
+        message(FATAL_ERROR "Failed to generate the OpenTAS64 Linux PNG icon.")
+    endif()
     configure_file(
         ${CMAKE_CURRENT_SOURCE_DIR}/desktop/opentas64.desktop.in
         ${CMAKE_CURRENT_BINARY_DIR}/opentas64.desktop
         @ONLY
     )
     install(TARGETS OpenTAS64 RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/assets/opentas64-icon.bmp
-        DESTINATION ${CMAKE_INSTALL_DATADIR}/opentas64)
+    install(FILES ${OPEN_TAS64_ICON_PNG}
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/256x256/apps
+        RENAME opentas64.png)
     install(FILES ${CMAKE_CURRENT_BINARY_DIR}/opentas64.desktop
         DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 endif()
