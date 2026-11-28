@@ -132,7 +132,7 @@ ctest --test-dir build --output-on-failure
 
 ## Application icon
 
-The OpenTAS64 controller mark is embedded in the application and is applied to the SDL window, so it is available without loading an external image file. Windows builds also generate and embed the matching `.ico` resource into the executable.
+The OpenTAS64 controller mark is embedded in the application and applied as a 64×64 SDL window icon, so it is available without loading an external image file. Windows builds also generate and embed the matching `.ico` resource into the executable.
 
 ## Architecture and documentation
 

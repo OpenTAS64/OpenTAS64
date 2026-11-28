@@ -73,4 +73,4 @@ The reset request is issued from the plugin's bridge thread. Whether this Core A
 
 ## Application icon
 
-The controller mark is embedded as a compact bitmap in `src/core/AppIcon.h` and applied to the SDL window at startup. Windows builds use `tools/generate_windows_icon.py` to produce the executable's native `.ico` resource from the same embedded bitmap, avoiding a runtime asset path dependency.
+The controller mark is embedded as a compact bitmap in `src/core/AppIcon.h` and scaled to a 64×64 SDL window icon at startup. Windows builds use `tools/generate_windows_icon.py` to produce the executable's native `.ico` resource from the same embedded bitmap, avoiding a runtime asset path dependency.

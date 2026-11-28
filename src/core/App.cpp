@@ -77,7 +77,15 @@ bool App::Init()
         SDL_WINDOWPOS_CENTERED, 1280, 720, SDL_WINDOW_SHOWN);
     if (!window) { std::cerr << SDL_GetError() << std::endl; SDL_Quit(); return false; }
     if (SDL_Surface* appIcon = OpenTAS64Icon::Create()) {
-        SDL_SetWindowIcon(window, appIcon);
+        SDL_Surface* largeIcon = SDL_CreateRGBSurfaceWithFormat(
+            0, 64, 64, 32, SDL_PIXELFORMAT_RGBA32);
+        if (largeIcon) {
+            SDL_BlitScaled(appIcon, nullptr, largeIcon, nullptr);
+            SDL_SetWindowIcon(window, largeIcon);
+            SDL_FreeSurface(largeIcon);
+        } else {
+            SDL_SetWindowIcon(window, appIcon);
+        }
         SDL_FreeSurface(appIcon);
     } else {
         std::cerr << "Could not load the embedded OpenTAS64 application icon: "
@@ -505,6 +513,10 @@ void App::RenderTimeline() {
     ImGui::EndDisabled();
     ImGui::Separator();
     ImGui::BeginDisabled(playback || frameInFlight);
+    if (ImGui::Button("Home")) project.SelectFrame(0);
+    ImGui::SameLine();
+    if (ImGui::Button("End")) project.SelectFrame(count - 1);
+    ImGui::SameLine();
     if (ImGui::Button("Previous") && selected > 0) {
         project.SelectFrame(selected - 1);
     }
