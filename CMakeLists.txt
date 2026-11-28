@@ -66,3 +66,18 @@ if(BUILD_TESTING)
     target_include_directories(TasProjectTests PRIVATE src)
     add_test(NAME TasProjectTests COMMAND TasProjectTests)
 endif()
+
+
+if(UNIX AND NOT APPLE)
+    include(GNUInstallDirs)
+    configure_file(
+        ${CMAKE_CURRENT_SOURCE_DIR}/desktop/opentas64.desktop.in
+        ${CMAKE_CURRENT_BINARY_DIR}/opentas64.desktop
+        @ONLY
+    )
+    install(TARGETS OpenTAS64 RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/assets/opentas64-icon.bmp
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/opentas64)
+    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/opentas64.desktop
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+endif()
