@@ -67,6 +67,13 @@ endif()
 if(UNIX AND NOT APPLE)
     include(GNUInstallDirs)
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
+
+    # Keep the ELF executable distinct from the user-facing desktop launcher.
+    set_target_properties(OpenTAS64 PROPERTIES OUTPUT_NAME "OpenTAS64-bin")
+    set(OPEN_TAS64_BUILD_EXEC "${CMAKE_CURRENT_BINARY_DIR}/OpenTAS64-bin")
+    set(OPEN_TAS64_BUILD_ICON "${CMAKE_CURRENT_BINARY_DIR}/opentas64.png")
+    set(OPEN_TAS64_INSTALLED_EXEC "OpenTAS64-bin")
+
     set(OPEN_TAS64_ICON_PNG "${CMAKE_CURRENT_BINARY_DIR}/opentas64.png")
     execute_process(
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/bmp_to_png.py"
@@ -77,22 +84,17 @@ if(UNIX AND NOT APPLE)
         message(FATAL_ERROR "Failed to generate the OpenTAS64 Linux PNG icon.")
     endif()
 
-    # Build-directory launcher: uses absolute paths so it works when opened from a file manager.
-    set(OPEN_TAS64_BUILD_EXEC "${CMAKE_CURRENT_BINARY_DIR}/OpenTAS64")
-    set(OPEN_TAS64_BUILD_ICON "${OPEN_TAS64_ICON_PNG}")
     configure_file(
         ${CMAKE_CURRENT_SOURCE_DIR}/desktop/opentas64-build.desktop.in
         ${CMAKE_CURRENT_BINARY_DIR}/OpenTAS64.desktop
         @ONLY
     )
-    file(CHMOD "${CMAKE_CURRENT_BINARY_DIR}/OpenTAS64.desktop"
-        PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
-
     configure_file(
         ${CMAKE_CURRENT_SOURCE_DIR}/desktop/opentas64.desktop.in
         ${CMAKE_CURRENT_BINARY_DIR}/opentas64.desktop
         @ONLY
     )
+
     install(TARGETS OpenTAS64 RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     install(FILES ${OPEN_TAS64_ICON_PNG}
         DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/256x256/apps
