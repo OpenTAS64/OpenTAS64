@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=OpenTAS64
+Comment=Nintendo 64 Tool-Assisted Speedrun input editor
+Exec=@OPEN_TAS64_BUILD_EXEC@
+Path=@CMAKE_CURRENT_BINARY_DIR@
+Icon=@OPEN_TAS64_BUILD_ICON@
+Terminal=false
+Categories=Game;Development;

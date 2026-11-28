@@ -76,6 +76,18 @@ if(UNIX AND NOT APPLE)
     if(NOT ICON_GENERATION_RESULT EQUAL 0)
         message(FATAL_ERROR "Failed to generate the OpenTAS64 Linux PNG icon.")
     endif()
+
+    # Build-directory launcher: uses absolute paths so it works when opened from a file manager.
+    set(OPEN_TAS64_BUILD_EXEC "${CMAKE_CURRENT_BINARY_DIR}/OpenTAS64")
+    set(OPEN_TAS64_BUILD_ICON "${OPEN_TAS64_ICON_PNG}")
+    configure_file(
+        ${CMAKE_CURRENT_SOURCE_DIR}/desktop/opentas64-build.desktop.in
+        ${CMAKE_CURRENT_BINARY_DIR}/OpenTAS64.desktop
+        @ONLY
+    )
+    file(CHMOD "${CMAKE_CURRENT_BINARY_DIR}/OpenTAS64.desktop"
+        PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
+
     configure_file(
         ${CMAKE_CURRENT_SOURCE_DIR}/desktop/opentas64.desktop.in
         ${CMAKE_CURRENT_BINARY_DIR}/opentas64.desktop
