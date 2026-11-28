@@ -702,12 +702,31 @@ void App::Render() {
             }
         }
         if (!playback && !frameInFlight && !resetPending && !singleStepRequested) {
+            const std::size_t selected = project.GetSelectedFrame();
+            const std::size_t count = project.GetFrameCount();
             if (ImGui::IsKeyPressed(ImGuiKey_Home)) {
                 project.SelectFrame(0);
                 connectionStatus = "Selected the first TAS frame.";
             } else if (ImGui::IsKeyPressed(ImGuiKey_End)) {
-                project.SelectFrame(project.GetFrameCount() - 1);
+                project.SelectFrame(count - 1);
                 connectionStatus = "Selected the last TAS frame.";
+            } else if (ImGui::IsKeyPressed(ImGuiKey_Left) && selected > 0) {
+                project.SelectFrame(selected - 1);
+            } else if (ImGui::IsKeyPressed(ImGuiKey_Right) && selected + 1 < count) {
+                project.SelectFrame(selected + 1);
+            } else if (ImGui::IsKeyPressed(ImGuiKey_PageUp)) {
+                project.SelectFrame(selected > 10 ? selected - 10 : 0);
+            } else if (ImGui::IsKeyPressed(ImGuiKey_PageDown)) {
+                project.SelectFrame(std::min(selected + 10, count - 1));
+            } else if (ImGui::IsKeyPressed(ImGuiKey_Insert)) {
+                project.InsertFrame(selected);
+                MarkProjectDirty();
+                connectionStatus = "Inserted a frame at the selected position.";
+            } else if (ImGui::IsKeyPressed(ImGuiKey_Delete)) {
+                if (project.DeleteFrame(selected)) {
+                    MarkProjectDirty();
+                    connectionStatus = "Deleted the selected frame.";
+                }
             }
         }
     }
@@ -772,7 +791,7 @@ void App::Render() {
         connectionStatus = "Disconnected.";
     }
     ImGui::Text("Target: 127.0.0.1:6464");
-    ImGui::TextDisabled("Shortcuts: Space = Play/Pause | Home = First frame | End = Last frame | Ctrl+S = Save");
+    ImGui::TextDisabled("Shortcuts: Space = Play/Pause | Left/Right = ±1 | PageUp/PageDown = ±10 | Home/End = First/Last | Insert/Delete = Edit frame | Ctrl+S = Save");
     ImGui::TextWrapped("Protocol v3: lockstep input frames plus a direct core reset command. Rewind rebuilds the state by replaying inputs from the beginning.");
     ImGui::End();
     ImGui::Begin("Input Editor"); RenderInputEditor(); ImGui::End();
