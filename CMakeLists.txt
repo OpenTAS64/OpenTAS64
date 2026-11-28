@@ -43,7 +43,7 @@ if(WIN32)
     execute_process(
         COMMAND "${Python3_EXECUTABLE}"
                 "${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_windows_icon.py"
-                "${CMAKE_CURRENT_SOURCE_DIR}/src/core/AppIcon.h"
+                "${CMAKE_CURRENT_SOURCE_DIR}/assets/opentas64-icon.bmp"
                 "${OPEN_TAS64_ICON}"
         RESULT_VARIABLE ICON_GENERATION_RESULT
     )

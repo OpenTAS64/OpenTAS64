@@ -1,19 +1,14 @@
 #!/usr/bin/env python3
-"""Build a Windows .ico resource from the BMP embedded in AppIcon.h."""
+"""Build a Windows .ico resource from the BMP in assets."""
 import base64
 import re
 import struct
 import sys
 from pathlib import Path
 
-header_path = Path(sys.argv[1])
+icon_path = Path(sys.argv[1])
 output_path = Path(sys.argv[2])
-source = header_path.read_text(encoding="utf-8")
-match = re.search(r'encoded\[\]\s*=\s*"([A-Za-z0-9+/=]+)"', source)
-if not match:
-    raise SystemExit("Could not find the embedded OpenTAS64 icon bitmap.")
-
-bmp = base64.b64decode(match.group(1))
+bmp = icon_path.read_bytes()
 if bmp[:2] != b"BM":
     raise SystemExit("Embedded icon data is not a BMP file.")
 
