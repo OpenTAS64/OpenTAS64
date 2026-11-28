@@ -2,7 +2,7 @@
 Type=Application
 Name=OpenTAS64
 Comment=Nintendo 64 Tool-Assisted Speedrun input editor
-Exec=@OPEN_TAS64_INSTALLED_EXEC@
+Exec=OpenTAS64
 Icon=opentas64
 Terminal=false
 Categories=Game;Development;
