@@ -1,37 +1,55 @@
 #!/usr/bin/env python3
-"""Build a Windows .ico resource from the BMP in assets using a classic DIB."""
+"""Generate a Windows ICO (256px) from a square BMP using only the Python stdlib."""
 import struct
 import sys
 from pathlib import Path
 
-icon_path = Path(sys.argv[1])
-output_path = Path(sys.argv[2])
-bmp = icon_path.read_bytes()
+src, dst = Path(sys.argv[1]), Path(sys.argv[2])
+bmp = src.read_bytes()
 if bmp[:2] != b"BM":
-    raise SystemExit("Embedded icon data is not a BMP file.")
+    raise SystemExit("Input must be BMP.")
+offset = struct.unpack_from("<I", bmp, 10)[0]
+header_size = struct.unpack_from("<I", bmp, 14)[0]
+width, signed_height = struct.unpack_from("<ii", bmp, 18)
+planes, bpp = struct.unpack_from("<HH", bmp, 26)
+if width <= 0 or signed_height == 0 or planes != 1 or bpp not in (24, 32):
+    raise SystemExit("Unsupported BMP format.")
+height = abs(signed_height)
+if width != height:
+    raise SystemExit("Icon source must be square.")
+stride = ((width*bpp+31)//32)*4
+raw = bmp[offset:offset+stride*height]
+if len(raw) != stride*height:
+    raise SystemExit("Incomplete BMP pixels.")
 
-pixel_offset = struct.unpack_from("<I", bmp, 10)[0]
-width, height, planes, bits = struct.unpack_from("<iiHH", bmp, 18)
-if width <= 0 or height <= 0 or bits not in (24, 32):
-    raise SystemExit("Unsupported embedded BMP format.")
-if planes != 1:
-    raise SystemExit("Unsupported BMP plane count.")
+# Convert to top-down RGBA rows, honoring BMP's bottom-up convention.
+rows=[]
+for y in range(height):
+    src_y = y if signed_height < 0 else height-1-y
+    row=raw[src_y*stride:(src_y+1)*stride]
+    pixels=[]
+    for x in range(width):
+        i=x*(bpp//8)
+        b,g,r=row[i:i+3]
+        a=row[i+3] if bpp==32 else 255
+        pixels.append((r,g,b,a))
+    rows.append(pixels)
 
-# Normalize the extended BMP header (e.g. BITMAPV5HEADER) to a classic
-# 40-byte BITMAPINFOHEADER, which Windows resource compiler accepts.
-row_stride = ((width * bits + 31) // 32) * 4
-pixel_data = bmp[pixel_offset:pixel_offset + row_stride * height]
-if len(pixel_data) != row_stride * height:
-    raise SystemExit("BMP pixel data is incomplete.")
-dib_header = struct.pack("<IiiHHIIiiII", 40, width, height * 2, 1, bits,
-                         0, len(pixel_data), 0, 0, 0, 0)
-mask_stride = ((width + 31) // 32) * 4
-and_mask = bytes(mask_stride * height)
-image = dib_header + pixel_data + and_mask
+size=256
+scaled=[]
+for y in range(size):
+    sy=min(height-1, y*height//size)
+    row=[]
+    for x in range(size):
+        sx=min(width-1, x*width//size)
+        row.append(rows[sy][sx])
+    scaled.append(row)
 
-directory = struct.pack("<HHH", 0, 1, 1)
-entry = struct.pack("<BBBBHHII", 0 if width >= 256 else width,
-                    0 if height >= 256 else height, 0, 0, 1, bits,
-                    len(image), 22)
-output_path.parent.mkdir(parents=True, exist_ok=True)
-output_path.write_bytes(directory + entry + image)
+# ICO DIB: BGRA pixels, bottom-up, with an all-zero AND mask.
+pixel_data=b''.join(bytes((b,g,r,a)) for row in reversed(scaled) for r,g,b,a in row)
+mask_stride=((size+31)//32)*4
+mask=bytes(mask_stride*size)
+dib=struct.pack("<IiiHHIIiiII",40,size,size*2,1,32,0,len(pixel_data),0,0,0,0)+pixel_data+mask
+entry=struct.pack("<BBBBHHII",0,0,0,0,1,32,len(dib),22)
+dst.parent.mkdir(parents=True,exist_ok=True)
+dst.write_bytes(struct.pack("<HHH",0,1,1)+entry+dib)
